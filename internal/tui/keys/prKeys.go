@@ -29,6 +29,10 @@ type PRKeyMap struct {
 	ApproveWorkflows     key.Binding
 	ToggleSmartFiltering key.Binding
 	ViewIssues           key.Binding
+	Mark                 key.Binding
+	OpenMarked           key.Binding
+	CopyMarked           key.Binding
+	ClearMarks           key.Binding
 }
 
 var PRKeys = PRKeyMap{
@@ -108,6 +112,22 @@ var PRKeys = PRKeyMap{
 		key.WithKeys("s"),
 		key.WithHelp("s", "switch to issues"),
 	),
+	Mark: key.NewBinding(
+		key.WithKeys(","),
+		key.WithHelp(",", "mark/unmark PR"),
+	),
+	OpenMarked: key.NewBinding(
+		key.WithKeys("O"),
+		key.WithHelp("O", "open marked in browser"),
+	),
+	CopyMarked: key.NewBinding(
+		key.WithKeys("ctrl+y"),
+		key.WithHelp("ctrl+y", "copy marked URLs"),
+	),
+	ClearMarks: key.NewBinding(
+		key.WithKeys("Z"),
+		key.WithHelp("Z", "clear all marks"),
+	),
 }
 
 func PRFullHelp() []key.Binding {
@@ -130,6 +150,10 @@ func PRFullHelp() []key.Binding {
 		PRKeys.ApproveWorkflows,
 		PRKeys.ToggleSmartFiltering,
 		PRKeys.ViewIssues,
+		PRKeys.Mark,
+		PRKeys.OpenMarked,
+		PRKeys.CopyMarked,
+		PRKeys.ClearMarks,
 	}
 }
 
@@ -196,6 +220,14 @@ func rebindPRKeys(keys []config.Keybinding) error {
 			key = &PRKeys.ViewIssues
 		case "summaryViewMore":
 			key = &PRKeys.SummaryViewMore
+		case "mark":
+			key = &PRKeys.Mark
+		case "openMarked":
+			key = &PRKeys.OpenMarked
+		case "copyMarked":
+			key = &PRKeys.CopyMarked
+		case "clearMarks":
+			key = &PRKeys.ClearMarks
 		default:
 			return fmt.Errorf("unknown built-in pr key: '%s'", prKey.Builtin)
 		}

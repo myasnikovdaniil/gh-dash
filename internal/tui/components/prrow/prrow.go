@@ -9,6 +9,7 @@ import (
 	checks "github.com/dlvhdr/x/gh-checks"
 
 	"github.com/dlvhdr/gh-dash/v4/internal/git"
+	"github.com/dlvhdr/gh-dash/v4/internal/marks"
 	"github.com/dlvhdr/gh-dash/v4/internal/tui/common"
 	"github.com/dlvhdr/gh-dash/v4/internal/tui/components"
 	"github.com/dlvhdr/gh-dash/v4/internal/tui/components/table"
@@ -66,6 +67,22 @@ func (pr *PullRequest) renderReviewStatus() string {
 	}
 
 	return reviewCellStyle.Render(pr.Ctx.Styles.Common.WaitingGlyph)
+}
+
+// MarkID returns the stable local-marks identifier for this PR ("owner/repo#123").
+func (pr *PullRequest) MarkID() string {
+	if pr.Data == nil || pr.Data.Primary == nil {
+		return ""
+	}
+	return fmt.Sprintf("%s#%d", pr.Data.GetRepoNameWithOwner(), pr.Data.Primary.Number)
+}
+
+func (pr *PullRequest) renderMark() string {
+	id := pr.MarkID()
+	if id == "" || !marks.IsMarked(id) {
+		return ""
+	}
+	return lipgloss.NewStyle().Foreground(pr.Ctx.Theme.WarningText).Render("●")
 }
 
 func (pr *PullRequest) renderState() string {
@@ -387,6 +404,7 @@ func (pr *PullRequest) RenderMergeStateStatus() string {
 func (pr *PullRequest) ToTableRow(isSelected bool) table.Row {
 	if !pr.Ctx.Config.Theme.Ui.Table.Compact {
 		return table.Row{
+			pr.renderMark(),
 			pr.renderState(),
 			pr.renderExtendedTitle(isSelected),
 			pr.renderLabels(isSelected),
@@ -402,6 +420,7 @@ func (pr *PullRequest) ToTableRow(isSelected bool) table.Row {
 	}
 
 	return table.Row{
+		pr.renderMark(),
 		pr.renderState(),
 		pr.renderRepoName(),
 		pr.renderTitle(),

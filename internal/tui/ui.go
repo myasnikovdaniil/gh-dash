@@ -21,6 +21,7 @@ import (
 	"github.com/dlvhdr/gh-dash/v4/internal/config"
 	"github.com/dlvhdr/gh-dash/v4/internal/data"
 	"github.com/dlvhdr/gh-dash/v4/internal/git"
+	"github.com/dlvhdr/gh-dash/v4/internal/marks"
 	"github.com/dlvhdr/gh-dash/v4/internal/tui/common"
 	"github.com/dlvhdr/gh-dash/v4/internal/tui/components/branch"
 	"github.com/dlvhdr/gh-dash/v4/internal/tui/components/branchsidebar"
@@ -456,6 +457,44 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.prView.SetSummaryViewMore()
 				m.syncSidebar()
 				return m, nil
+
+			case key.Matches(msg, keys.PRKeys.Mark):
+				if currRowData == nil || reflect.ValueOf(currRowData).IsNil() {
+					return m, m.notifyErr("Current selection isn't associated with a PR")
+				}
+				id := fmt.Sprintf("%s#%d",
+					currRowData.GetRepoNameWithOwner(), currRowData.GetNumber())
+				verb := "Unmarked"
+				if marks.Toggle(id, currRowData.GetUrl()) {
+					verb = "Marked"
+				}
+				refresh := m.updateSection(
+					currSection.GetId(), currSection.GetType(), msg)
+				return m, tea.Batch(refresh, m.notify(
+					fmt.Sprintf("%s %s (%d marked)", verb, id, marks.Count())))
+
+			case key.Matches(msg, keys.PRKeys.OpenMarked):
+				return m, m.openMarkedInBrowser()
+
+			case key.Matches(msg, keys.PRKeys.CopyMarked):
+				urls := marks.URLs()
+				if len(urls) == 0 {
+					return m, m.notifyErr("No marked PRs")
+				}
+				if err := clipboard.WriteAll(strings.Join(urls, "\n")); err != nil {
+					return m, m.notifyErr(
+						fmt.Sprintf("Failed copying to clipboard %v", err))
+				}
+				return m, m.notify(
+					fmt.Sprintf("Copied %d marked URLs to clipboard", len(urls)))
+
+			case key.Matches(msg, keys.PRKeys.ClearMarks):
+				n := marks.Count()
+				marks.Clear()
+				refresh := m.updateSection(
+					currSection.GetId(), currSection.GetType(), msg)
+				return m, tea.Batch(refresh,
+					m.notify(fmt.Sprintf("Cleared %d marks", n)))
 			}
 		case m.ctx.View == config.IssuesView:
 			switch {

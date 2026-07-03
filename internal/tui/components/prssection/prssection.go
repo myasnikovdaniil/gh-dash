@@ -275,6 +275,10 @@ func GetSectionColumns(
 	if !ctx.Config.Theme.Ui.Table.Compact {
 		return []table.Column{
 			{
+				Title: "",
+				Width: utils.IntPtr(2),
+			},
+			{
 				Title:  "",
 				Width:  utils.IntPtr(3),
 				Hidden: stateLayout.Hidden,
@@ -334,6 +338,10 @@ func GetSectionColumns(
 	}
 
 	return []table.Column{
+		{
+			Title: "",
+			Width: utils.IntPtr(2),
+		},
 		{
 			Title:  "",
 			Width:  utils.IntPtr(3),
